@@ -1,4 +1,4 @@
-# Tutorial 1: My First Django Website
+# Tutorial 1: First Django Website
 
 Welcome to your first Django project. If you're looking at the file structure and wondering why we need so many files just to say "Hello World," relax. Django is just being organized. 
 
@@ -11,9 +11,12 @@ Before writing code, you need to understand the hierarchy.
 
 **Commands to create them:**
 ```bash
-django-admin startproject mysite       # 1. Create the project (from the outside)
-cd mysite                              # 2. Step inside the project folder
-python manage.py startapp pages        # 3. Create the app (using the project's tool!)
+cd 01-first-website
+django-admin startproject mysite .      # Create project IN current directory
+```
+*(Note: Using . after startproject creates the project in the current dir instead of making a nested mysite/mysite folder. This is cleaner for tutorials!)*
+```
+python manage.py startapp pages         # Create app using project's tool
 ```
 *(Notice we used `manage.py` for the app? That's because `manage.py` is your project's personal assistant. `django-admin` is the generic tool you use before the project exists.)*
 
@@ -21,7 +24,7 @@ python manage.py startapp pages        # 3. Create the app (using the project's 
 Right after running those commands, your folder looks like this. Notice what is **missing**: there is no `urls.py` in the `pages` app yet, and no `templates` folder. We will create those soon.
 
 ```text
-mysite/                  # Main Project folder
+01-first-website/                  # Main Project folder
 ├── mysite/              # Project settings
 │   ├── settings.py      
 │   ├── urls.py          # Main URL router
@@ -84,6 +87,11 @@ mysite/
 │   └── hobbies.html
 └── manage.py            
 ```
+⚠️ Troubleshooting: If you see TemplateDoesNotExist, check two things:
+
+>    Is 'pages' in INSTALLED_APPS? <hr>
+>    Is BASE_DIR / 'templates' in TEMPLATES['DIRS']?
+
 
 ## 5. Views: The Brains
 All your page logic goes into `pages/views.py`. A view is a Python function that takes a `request` and returns a `response`. Let's write them, starting simple.
@@ -140,32 +148,67 @@ urlpatterns = [
 ## 7. Templates: The Face
 Templates are HTML files with superpowers. Let's build them from simplest to most complex.
 
+> 💡 **Wait, what is this `{% extends %}` stuff?**
+> Don't worry if this looks like alien code! We are using **Template Inheritance** here so we don't have to copy-paste the same HTML header/footer into every single file. 
+> Think of `base.html` as a "master blueprint." The other pages just fill in the `{% block main %}` section. 
+> **We will break down exactly how this magic works in Tutorial 2.** For now, just copy it exactly as shown so your site has a consistent layout!
+
+**`templates/include/base.html`**
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>first task</title>
+</head>
+<body>
+    {% block main %}{% endblock main %}
+</body>
+</html>
+```
+
 **`templates/home.html`** (Uses a variable)
 ```html
-<h1>Welcome, {{ name }}!</h1>
-<p>This is the home page of my first Django website.</p>
+{% extends "include/base.html" %}
+{% block main %}
+    <h1>Home page</h1>
+    <p>welcome {{name}}</p>
+{% endblock main %}
 ```
 
 **`templates/about.html`** (Plain HTML, builds confidence)
 ```html
-<h1>About Me</h1>
-<p>I am learning Django and building cool things.</p>
+{% extends "include/base.html" %}
+{% block main %}
+    <h1>About Page</h1>
+    <p>
+        This is my first Django project.
+    </p>
+{% endblock main %}
 ```
 
 **`templates/contact.html`** (Plain HTML, builds confidence)
 ```html
-<h1>Contact</h1>
-<p>You can reach me at: fake@email.com</p>
+{% extends "include/base.html" %}
+{% block main %}
+    <h1>contact Page</h1>
+    <p>Email : example@gmail.com</p>
+    <p>phone : 123456790</p>
+{% endblock main %}
 ```
 
 **`templates/hobbies.html`** (Introducing logic: The For Loop)
 ```html
-<h1>My Hobbies</h1>
-<ul>
-    {% for hobby in hobbies %}
+{% extends "include/base.html" %}
+{% block main %}
+    <h1>Hobbies</h1>
+    <ul>
+        {%for hobby in hobbies %}
         <li>{{ hobby }}</li>
-    {% endfor %}
-</ul>
+        {% endfor %}
+    </ul>
+{% endblock main %} 
 ```
 
 ## 8. How to Run This Project
@@ -182,3 +225,14 @@ Templates are HTML files with superpowers. Let's build them from simplest to mos
 Before moving to the next tutorial, ask yourself: If I want to add a new page called `/blog/`, which **three** files do I need to touch or create to make it work? 
 
 *(Hint: Think about the path the request takes: URL -> View -> Template).*
+
+<details>
+<summary>Answer</summary>
+
+<br>
+
+**Answer:** `pages/urls.py`, `pages/views.py`, and `templates/blog.html`
+
+Did you get it right? If yes, you've officially mastered the MVT flow! 🎉
+
+</details>

@@ -16,5 +16,5 @@ Before running the commands below, make sure you have Python installed. Then, se
     pip install django
    ```
 
-- **Project 1: My First Django Website** 
+- **01-first-website : My First Django Website** 
   - *Topics:* Project vs App, MVT Architecture, URL routing, Views, Templates, Context data.
